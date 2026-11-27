@@ -11,6 +11,35 @@
     <!-- Main CSS-->
 
     <link href="{% static " css/main.css" %}"rel="stylesheet" media="all">
+    <style>
+        .password-wrapper {
+            position: relative;
+        }
+        .password-toggle-btn {
+            position: absolute;
+            right: 18px;
+            top: 50%;
+            transform: translateY(-50%);
+            background: transparent;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            color: #6c757d;
+            font-size: 16px;
+            line-height: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            outline: none;
+            z-index: 5;
+            transition: color 0.2s ease;
+        }
+        .password-toggle-btn:hover,
+        .password-toggle-btn:focus {
+            color: #d90429;
+            outline: none;
+        }
+    </style>
 </head>
 <div class="page-wrapper bg-gra-03 p-t-45 p-b-50">
     <div class="wrapper wrapper--w790">
@@ -53,8 +82,11 @@
                     <div class="form-row">
                         <div class="name">Password</div>
                         <div class="value">
-                            <div class="input-group">
-                                {% render_field userForm.password|attr:'required:true' class="input--style-5" %}
+                            <div class="input-group password-wrapper">
+                                {% render_field userForm.password|attr:'required:true' class="input--style-5" style="padding-right: 48px;" %}
+                                <button type="button" class="password-toggle-btn" onclick="togglePassword(this)" title="Show/Hide Password" tabindex="-1">
+                                    <i class="fas fa-eye"></i>
+                                </button>
                             </div>
                         </div>
                     </div>
@@ -122,5 +154,27 @@
         </div>
     </div>
 </div>
+
+<script>
+    function togglePassword(btn) {
+        var wrapper = btn.closest('.password-wrapper');
+        var input = wrapper ? wrapper.querySelector('input') : null;
+        if (!input) return;
+        var icon = btn.querySelector('i');
+        if (input.type === 'password') {
+            input.type = 'text';
+            if (icon) {
+                icon.classList.remove('fa-eye');
+                icon.classList.add('fa-eye-slash');
+            }
+        } else {
+            input.type = 'password';
+            if (icon) {
+                icon.classList.remove('fa-eye-slash');
+                icon.classList.add('fa-eye');
+            }
+        }
+    }
+</script>
 
 {% endblock content %}

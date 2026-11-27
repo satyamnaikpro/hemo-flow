@@ -90,6 +90,22 @@ if database_url:
         )
     except ImportError:
         pass
+elif os.environ.get('VERCEL') or os.path.exists('/var/task'):
+    # On Vercel serverless without an external database, /var/task is read-only.
+    # Copy db.sqlite3 to writable /tmp so SQLite write operations can execute without error.
+    import shutil
+    db_source = os.path.join(BASE_DIR, 'db.sqlite3')
+    db_dest = '/tmp/db.sqlite3'
+    if not os.path.exists(db_dest) and os.path.exists(db_source):
+        try:
+            shutil.copy2(db_source, db_dest)
+        except Exception:
+            pass
+    if os.path.exists(db_dest):
+        DATABASES['default']['NAME'] = db_dest
+
+# Store sessions in signed cookies so serverless functions don't fail writing to read-only DB sessions table
+SESSION_ENGINE = 'django.contrib.sessions.backends.signed_cookies'
 
 AUTH_PASSWORD_VALIDATORS = [
     {
